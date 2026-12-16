@@ -381,3 +381,51 @@ func getSchemaByteMap(t *testing.T) {
 		}
 	}
 }
+
+func TestGenerateSameTitleInlineObjects(t *testing.T) {
+	t.Parallel()
+	// Two inline objects (no $ref or $id) share the title "Shared" but have
+	// different properties. Each must get its own struct.
+	schemaBytes := []byte(`{
+		"$schema": "http://json-schema.org/draft-07/schema#",
+		"$id": "http://example.com/1.0.0/test-schema.json",
+		"definitions": {
+			"first": {
+				"$id": "#first",
+				"type": "object",
+				"properties": {
+					"shared": {"title": "Shared", "type": "object", "properties": {"a": {"type": "string"}}}
+				}
+			},
+			"second": {
+				"$id": "#second",
+				"type": "object",
+				"properties": {
+					"shared": {"title": "Shared", "type": "object", "properties": {"b": {"type": "string"}}}
+				}
+			}
+		},
+		"type": "object",
+		"properties": {
+			"first": {"$ref": "#first"},
+			"second": {"$ref": "#second"}
+		}
+	}`)
+
+	typeBytes, err := Generate(schemaBytes, "test", []string{"json"})
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	types := strings.Join(strings.Fields(string(typeBytes)), " ")
+
+	for _, want := range []string{
+		"type First struct { Shared *Shared",
+		"type Second struct { Shared *SecondShared",
+		"type Shared struct { A string",
+		"type SecondShared struct { B string",
+	} {
+		if !strings.Contains(types, want) {
+			t.Errorf("expected generated types to contain %q, got:\n%s", want, typeBytes)
+		}
+	}
+}

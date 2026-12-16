@@ -379,6 +379,19 @@ func (c *GeneratorConfig) findSubType(schema jsonschema.Schema) (name string, er
 
 // handleDuplicates checks if the name is already in use and if so, appends the parent name to the name.
 func (c *GeneratorConfig) handleDuplicates(ref string, name string, schema jsonschema.Schema) (string, string) {
+	// Inline objects without $ref or $id get a ref built from their title, so
+	// different objects with the same title share a ref. Treat a different
+	// shape under that ref as a duplicate and name it after its parent.
+	if existing, ok := c.definitions[ref]; ok && isTitleRef(ref, schema) && !sameProperties(existing, schema) {
+		if schema.Parent != nil {
+			if parentRef, _ := getRef(*schema.Parent); parentRef != "" {
+				if prefix := getNameFromRef(parentRef); prefix != name {
+					newName := prefix + name
+					return c.handleDuplicates(getRefWithName(newName), newName, schema)
+				}
+			}
+		}
+	}
 	if currentRef, ok := c.nameMap[name]; ok {
 		// Points to a different definition
 		if currentRef != ref {
