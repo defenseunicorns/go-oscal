@@ -425,3 +425,42 @@ func extractVersion(raw string) (string, error) {
 
 	return "", errors.New("version not found")
 }
+
+// sameProperties reports whether two object schemas have the same property
+// names, counting properties that anyOf and allOf variants contribute.
+func sameProperties(a, b jsonschema.Schema) bool {
+	ak, bk := propertyNames(a), propertyNames(b)
+	if len(ak) != len(bk) {
+		return false
+	}
+	for key := range ak {
+		if !bk[key] {
+			return false
+		}
+	}
+	return true
+}
+
+func propertyNames(s jsonschema.Schema) map[string]bool {
+	names := map[string]bool{}
+	for key := range s.Properties {
+		names[key] = true
+	}
+	for _, variants := range [][]jsonschema.SchemaOrBool{s.AnyOf, s.AllOf} {
+		for _, v := range variants {
+			if v.TypeObject != nil {
+				for key := range v.TypeObject.Properties {
+					names[key] = true
+				}
+			}
+		}
+	}
+	return names
+}
+
+// isTitleRef reports whether ref was built from the schema's title, which
+// happens for inline objects that have no $ref or $id.
+func isTitleRef(ref string, schema jsonschema.Schema) bool {
+	return schema.Ref == nil && schema.ID == nil && schema.Title != nil &&
+		ref == getRefWithName(getNameFromTitle(*schema.Title))
+}

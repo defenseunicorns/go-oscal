@@ -47,12 +47,12 @@ type AssessmentPlan struct {
 }
 
 type AssessmentResults struct {
-	BackMatter       *BackMatter       `json:"back-matter,omitempty" yaml:"back-matter,omitempty"`
-	ImportAp         ImportAp          `json:"import-ap" yaml:"import-ap"`
-	LocalDefinitions *LocalDefinitions `json:"local-definitions,omitempty" yaml:"local-definitions,omitempty"`
-	Metadata         Metadata          `json:"metadata" yaml:"metadata"`
-	Results          []Result          `json:"results" yaml:"results"`
-	UUID             string            `json:"uuid" yaml:"uuid"`
+	BackMatter       *BackMatter                        `json:"back-matter,omitempty" yaml:"back-matter,omitempty"`
+	ImportAp         ImportAp                           `json:"import-ap" yaml:"import-ap"`
+	LocalDefinitions *AssessmentResultsLocalDefinitions `json:"local-definitions,omitempty" yaml:"local-definitions,omitempty"`
+	Metadata         Metadata                           `json:"metadata" yaml:"metadata"`
+	Results          []Result                           `json:"results" yaml:"results"`
+	UUID             string                             `json:"uuid" yaml:"uuid"`
 }
 
 type Catalog struct {
@@ -199,6 +199,12 @@ type ImportAp struct {
 	Remarks string `json:"remarks,omitempty" yaml:"remarks,omitempty"`
 }
 
+type AssessmentResultsLocalDefinitions struct {
+	Activities           *[]Activity       `json:"activities,omitempty" yaml:"activities,omitempty"`
+	ObjectivesAndMethods *[]LocalObjective `json:"objectives-and-methods,omitempty" yaml:"objectives-and-methods,omitempty"`
+	Remarks              string            `json:"remarks,omitempty" yaml:"remarks,omitempty"`
+}
+
 type Result struct {
 	AssessmentLog    *AssessmentLog           `json:"assessment-log,omitempty" yaml:"assessment-log,omitempty"`
 	Attestations     *[]AttestationStatements `json:"attestations,omitempty" yaml:"attestations,omitempty"`
@@ -206,7 +212,7 @@ type Result struct {
 	End              *time.Time               `json:"end,omitempty" yaml:"end,omitempty"`
 	Findings         *[]Finding               `json:"findings,omitempty" yaml:"findings,omitempty"`
 	Links            *[]Link                  `json:"links,omitempty" yaml:"links,omitempty"`
-	LocalDefinitions *LocalDefinitions        `json:"local-definitions,omitempty" yaml:"local-definitions,omitempty"`
+	LocalDefinitions *ResultLocalDefinitions  `json:"local-definitions,omitempty" yaml:"local-definitions,omitempty"`
 	Observations     *[]Observation           `json:"observations,omitempty" yaml:"observations,omitempty"`
 	Props            *[]Property              `json:"props,omitempty" yaml:"props,omitempty"`
 	Remarks          string                   `json:"remarks,omitempty" yaml:"remarks,omitempty"`
@@ -694,6 +700,14 @@ type AssessmentLog struct {
 type AttestationStatements struct {
 	Parts              []AssessmentPart    `json:"parts" yaml:"parts"`
 	ResponsibleParties *[]ResponsibleParty `json:"responsible-parties,omitempty" yaml:"responsible-parties,omitempty"`
+}
+
+type ResultLocalDefinitions struct {
+	AssessmentAssets *AssessmentAssets  `json:"assessment-assets,omitempty" yaml:"assessment-assets,omitempty"`
+	Components       *[]SystemComponent `json:"components,omitempty" yaml:"components,omitempty"`
+	InventoryItems   *[]InventoryItem   `json:"inventory-items,omitempty" yaml:"inventory-items,omitempty"`
+	Tasks            *[]Task            `json:"tasks,omitempty" yaml:"tasks,omitempty"`
+	Users            *[]SystemUser      `json:"users,omitempty" yaml:"users,omitempty"`
 }
 
 type Part struct {
